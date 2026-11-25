@@ -1,7 +1,7 @@
-# Installs and configures coding harnesses (claude-code, codex, pi-coding-agent)
+# Installs and configures coding harnesses (claude-code, codex, pi-coding-agent, omp)
 # around a shared ~/.agents tree. AGENTS.md is authored once with @ctx/ references
 # and rewritten into each enabled agent's config dir; skills live canonically under
-# ~/.agents/skills (which codex and pi read directly) and are additionally linked
+# ~/.agents/skills (which codex, pi, and omp read directly) and are additionally linked
 # into ~/.claude/skills for claude. Defers to the upstream programs.claude-code /
 # programs.codex modules where they exist.
 {
@@ -31,6 +31,7 @@
     ;
 
   jsonFormat = pkgs.formats.json {};
+  yamlFormat = pkgs.formats.yaml {};
 
   homeDir = config.home.homeDirectory;
   contextRoot = "${homeDir}/.agents/context";
@@ -125,7 +126,8 @@
   enabledHarnesses =
     optional cfg.claude-code.enable "claude"
     ++ optional cfg.codex.enable "codex"
-    ++ optional cfg.pi.enable "pi";
+    ++ optional cfg.pi.enable "pi"
+    ++ optional cfg.omp.enable "omp";
 in {
   options.programs.ai-agents = {
     enable = mkEnableOption "AI coding-agent harnesses and the shared ~/.agents tree";
@@ -162,7 +164,7 @@ in {
         Skills to place under {file}`~/.agents/skills/<name>`. Each value is a local
         path, a fetcher's output (for example {command}`pkgs.fetchgit { ... }`), or a
         store-path string — which may point at a subdirectory of a fetched repository
-        (for example `"''${repo}/skills/foo"`). Codex and pi read
+        (for example `"''${repo}/skills/foo"`). Codex, pi, and omp read
         {file}`~/.agents/skills` directly; for claude the same skills are additionally
         linked into {file}`~/.claude/skills/<name>`.
       '';
@@ -236,6 +238,21 @@ in {
       };
     };
 
+    omp = {
+      enable = mkEnableOption "the oh-my-pi coding harness";
+      package = mkPackageOption pkgs ["llm-agents" "omp"] {nullable = true;};
+      settings = mkOption {
+        type = types.nullOr yamlFormat.type;
+        default = null;
+        description = ''
+          YAML settings copied to {file}`~/.omp/agent/config.yml` as a writable
+          file on activation. OMP can update it at runtime; the declared settings
+          replace those runtime changes on the next switch. Null leaves settings
+          unmanaged.
+        '';
+      };
+    };
+
     pi = {
       enable = mkEnableOption "the pi-coding-agent coding harness";
       package = mkPackageOption pkgs "pi-coding-agent" {nullable = true;};
@@ -270,7 +287,7 @@ in {
     # ---- Local setup (this user hosts the harnesses). Skipped for a pure runAs
     #      (wrappers-only) user; that user's config lives in the target home. ----
 
-    # Canonical ~/.agents tree (read by codex and pi directly).
+    # Canonical ~/.agents tree (read by codex, pi, and omp directly).
     (mkIf (localSetup && hasContext) {
       home.file =
         contextDocs
@@ -279,7 +296,7 @@ in {
         };
     })
     # Skills are realised once in the store and linked under ~/.agents/skills (which
-    # codex and pi read directly). claude reads ~/.claude/skills instead, so the same
+    # codex, pi, and omp read directly). claude reads ~/.claude/skills instead, so the same
     # store paths are linked there too. We deliberately avoid
     # programs.claude-code.skills: its recursive per-file linking turns the skill into
     # many individually-managed paths that collide with the single ~/.agents/skills
@@ -316,6 +333,27 @@ in {
           // optionalAttrs hasContext {context = mkDefault rewrittenAgents;})
       ];
     })
+
+    # oh-my-pi: keep its package and native context separate from pi. Reads
+    # ~/.agents/skills directly; settings must remain writable for runtime updates.
+    (mkIf (localSetup && cfg.omp.enable) (mkMerge [
+      {
+        home.packages = mkIf (cfg.omp.package != null) [
+          (suffixPackage cfg.binSuffix "omp" cfg.omp.package)
+        ];
+      }
+      (mkIf hasContext {
+        home.file."${homeDir}/.omp/agent/AGENTS.md".source = agentsFile;
+      })
+      (mkIf (cfg.omp.settings != null) {
+        # A store symlink breaks OMP's config lock and atomic rewrites. Follow
+        # upstream's writable-copy approach, resetting declared settings on switch.
+        home.activation.ompConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          run mkdir -p "$HOME/.omp/agent"
+          run install -m 600 ${yamlFormat.generate "omp-config.yml" cfg.omp.settings} "$HOME/.omp/agent/config.yml"
+        '';
+      })
+    ]))
 
     # pi-coding-agent: no upstream module. Reads ~/.agents/skills directly.
     (mkIf (localSetup && cfg.pi.enable) (mkMerge [

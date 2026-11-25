@@ -27,6 +27,11 @@
       package = pkgs.llm-agents.codex;
     };
 
+    omp = {
+      enable = true;
+      package = pkgs.llm-agents.omp;
+    };
+
     pi = {
       enable = true;
       package = pkgs.llm-agents.pi;

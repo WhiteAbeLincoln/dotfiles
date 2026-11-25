@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -12,10 +13,22 @@
       ${aws} configure export-credentials --profile=bedrock >/dev/null || exit "$?"
     fi
   '';
+  bedrockPackage = cmd: package:
+    pkgs.symlinkJoin {
+      name = "${cmd}-bedrock";
+      paths = [package];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        wrapProgram "$out/bin/${cmd}" \
+          --set AWS_PROFILE bedrock \
+          --run ${lib.escapeShellArg "${ensureBedrockCredentials} || exit \"$?\""}
+      '';
+      meta = package.meta;
+    };
 in {
   programs.ai-agents.pi.settings = {
     defaultProvider = "amazon-bedrock";
-    defaultModel = "us.openai.gpt-6.1-sol";
+    defaultModel = "us.anthropic.claude-opus-5-5";
     enabledModels = [
       "amazon-bedrock/us.anthropic.claude-fable-5-1"
       "amazon-bedrock/us.anthropic.claude-haiku-5-5"
@@ -28,17 +41,15 @@ in {
     ];
   };
 
-  programs.ai-agents.pi.package = lib.mkForce (pkgs.symlinkJoin {
-    name = "pi-bedrock";
-    paths = [pkgs.llm-agents.pi];
-    nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      wrapProgram "$out/bin/pi" \
-        --set AWS_PROFILE bedrock \
-        --run ${lib.escapeShellArg "${ensureBedrockCredentials} || exit \"$?\""}
-    '';
-    meta = pkgs.llm-agents.pi.meta;
-  });
+  programs.ai-agents.pi.package = lib.mkForce (bedrockPackage "pi" pkgs.llm-agents.pi);
+
+  programs.ai-agents.omp = {
+    package = lib.mkForce (bedrockPackage "omp" pkgs.llm-agents.omp);
+    settings = {
+      modelRoles.default = "amazon-bedrock/us.anthropic.claude-opus-5-5";
+      enabledModels = config.programs.ai-agents.pi.settings.enabledModels;
+    };
+  };
 
   # TODO: move these deps to flakes/dev shells in project directories
   home.packages = [
