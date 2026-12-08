@@ -51,6 +51,23 @@
         "type": "github"
       }
     },
+    "codiff": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796703481,
+        "narHash": "sha256-ZlawvSgaUFVHKSL/Y254ktRFHzZ9Oj9ex7l/bgABTaM=",
+        "owner": "nkzw-tech",
+        "repo": "codiff",
+        "rev": "1310d672015efe3c2cc06df3ef14409a1093f505",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nkzw-tech",
+        "ref": "v1.23.1",
+        "repo": "codiff",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -614,6 +631,7 @@
     },
     "root": {
       "inputs": {
+        "codiff": "codiff",
         "darwin": "darwin",
         "determinate": "determinate",
         "flake-parts": "flake-parts_2",

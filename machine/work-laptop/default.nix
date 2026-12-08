@@ -3,6 +3,7 @@
     ../../aspect/darwin-system.nix
     ../../aspect/ai-agents
     ../../aspect/rex
+    ../../aspect/codiff
   ];
 
   darwin = {

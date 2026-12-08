@@ -29,6 +29,9 @@
         populate-sops = pkgs.callPackage ../../packages/populate-sops.nix {};
         libation-reconcile = pkgs.callPackage ../../packages/libation-reconcile.nix {};
         libation-auth = pkgs.callPackage ../../packages/libation-auth.nix {};
+        # Same derivation as the `pkgs.codiff` overlay in aspect/nixpkgs,
+        # exposed so it can be built on its own (`nix build .#codiff`).
+        codiff = pkgs.callPackage ../../packages/codiff {src = inputs.codiff;};
       }
       // pkgs.lib.optionalAttrs pkgs.stdenv.isDarwin {
         # always include the --flake argument pointing to the current working

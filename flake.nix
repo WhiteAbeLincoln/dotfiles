@@ -52,6 +52,17 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Codiff, a local diff viewer with a Rex integration. Not a flake and not in
+    # nixpkgs: packages/codiff builds its terminal mode from this source, and
+    # aspect/codiff reads the Rex Lua out of the same tree. Taking the source as
+    # an input (rather than fetchFromGitHub) makes it available at evaluation
+    # time, so that Lua can be read without import-from-derivation, and the
+    # Cargo.lock in it needs no separately maintained vendor hash. Bump by
+    # changing the tag and running `nix flake update codiff`.
+    codiff = {
+      url = "github:nkzw-tech/codiff/v1.23.1";
+      flake = false;
+    };
     # virby.url = "github:quinneden/virby-nix-darwin";
   };
 

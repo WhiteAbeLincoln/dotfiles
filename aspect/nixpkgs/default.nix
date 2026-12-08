@@ -23,6 +23,11 @@ in {
         };
       })
       (import ../../packages/mdadf/overlay.nix)
+      # `pkgs.codiff` — built from the pinned `codiff` source input rather than
+      # a fetcher, so its Rex Lua can be read at evaluation (see flake.nix).
+      (final: _prev: {
+        codiff = final.callPackage ../../packages/codiff {src = inputs.codiff;};
+      })
       # `pkgs.llm-agents.<name>` — coding agents from numtide/llm-agents.nix.
       # Lazy: hosts that don't reference it (globalhawk) pay nothing.
       # Deliberately NOT upstream's `overlays.shared-nixpkgs`: that builds the
