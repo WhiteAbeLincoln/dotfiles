@@ -7,12 +7,13 @@
   programs.rex = {
     enable = lib.mkDefault true;
 
-    # Own init.lua even though it is empty, so ad-hoc edits (e.g. from Rex's
-    # migration assistant) are replaced on activation. Rex's default
-    # keybindings are used as-is.
-    config = ''
-      -- Managed by Home Manager (programs.rex.config).
-    '';
+    # Own init.lua, so ad-hoc edits (e.g. from Rex's migration assistant)
+    # are replaced on activation. Rex's default keybindings are used as-is,
+    # plus the actions inlined from the Lua files below.
+    config = lib.concatStringsSep "\n" [
+      "-- Managed by Home Manager (programs.rex.config)."
+      (builtins.readFile ./zed.lua)
+    ];
 
     # Preferences set through Rex's Settings window. Only user choices are
     # listed; window frames, onboarding/prompt flags, Sparkle bookkeeping and
