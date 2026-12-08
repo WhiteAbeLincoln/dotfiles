@@ -13,6 +13,7 @@ Do ensure that comments are up to date with the code.
 
 ## CLI Tools
 - This environment uses **GNU sed** (via nix), not BSD sed. Use `sed -i` for in-place edits, NOT `sed -i ''` (that's BSD syntax and treats `''` as an input file).
+  If `sed --version` fails, BSD sed is first on PATH, so the GNU sed install is missing; say so rather than working around it.
 - Prefer the Edit tool over sed for file modifications anyway — it's more reliable and auditable.
 
 I use nix for developer environment management.
