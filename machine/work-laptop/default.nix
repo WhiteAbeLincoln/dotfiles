@@ -2,6 +2,7 @@
   imports = [
     ../../aspect/darwin-system.nix
     ../../aspect/ai-agents
+    ../../aspect/rex
   ];
 
   darwin = {

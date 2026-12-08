@@ -44,6 +44,14 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Rex, the terminal multiplexer. Prebuilt release binary plus upstream NixOS
+    # and Home Manager modules; the flake.lock pins the exact release behind
+    # the channel URL. Following our nixpkgs only affects the repackaging
+    # (patchelf/unzip), not the binary itself.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # virby.url = "github:quinneden/virby-nix-darwin";
   };
 

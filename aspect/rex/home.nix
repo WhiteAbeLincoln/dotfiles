@@ -1,20 +1,24 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: {
-  imports = [./module.nix];
-
   programs.rex = {
     enable = lib.mkDefault true;
 
-    # init.lua stays empty: Rex's default keybindings are used as-is.
+    # Own init.lua even though it is empty, so ad-hoc edits (e.g. from Rex's
+    # migration assistant) are replaced on activation. Rex's default
+    # keybindings are used as-is.
+    config = ''
+      -- Managed by Home Manager (programs.rex.config).
+    '';
 
     # Preferences set through Rex's Settings window. Only user choices are
     # listed; window frames, onboarding/prompt flags, Sparkle bookkeeping and
     # sync/session state are left to the app. Changing one of these in the UI
     # lasts until the next activation.
-    settings = {
+    settings = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       SUAutomaticallyUpdate = true;
       SUEnableAutomaticChecks = true;
 

@@ -21,13 +21,36 @@ its host facts and selects a literal machine aspect composition root:
 | `nixosConfigurations.globalhawk` | x86_64-linux (NixOS) | `machine/globalhawk/` |
 | `nixosConfigurations.valkyrie` | x86_64-linux (NixOS) | `machine/valkyrie/` |
 | `darwinConfigurations.nighthawk` | aarch64-darwin (nix-darwin) | `machine/nighthawk/` |
+| `darwinConfigurations.HPWFYVR9VV` | aarch64-darwin (nix-darwin) | `machine/work-laptop/` |
+
+Output names are hostnames, which do not always match the machine directory
+(e.g. the work laptop's hostname is `HPWFYVR9VV`, its root is
+`machine/work-laptop/`). `inventory.nix` is the source of truth for the mapping.
+
+### Identify the current machine first
+
+**Before making any host-specific change, determine which machine you are
+running on.** Do not assume a host from its name, the README, examples in this
+file, or recent git history — agents have repeatedly edited `machine/nighthawk/`
+when the operator was on the work laptop. Both are aarch64-darwin, so platform
+alone does not disambiguate.
+
+1. Run `hostname` (on macOS, also `scutil --get LocalHostName`).
+2. Find the matching key under `dotfiles.hosts` in
+   `modules/flake/inventory.nix` and follow its `aspects` entry to the
+   `machine/<dir>/` composition root.
+3. Make "this machine" changes there (or in an aspect that machine selects).
+   If the hostname matches no inventory entry, stop and ask the operator.
+
+If the request names a specific machine, edit that one, but say so if it
+differs from the current machine.
 
 ## Commands
 
 Run from the repo root so `--flake .` resolves.
 
 ```sh
-# Darwin (nighthawk) — preferred; the flake's darwin-rebuild wrapper auto-adds --flake .
+# Darwin (nighthawk, work laptop) — preferred; the flake's darwin-rebuild wrapper auto-adds --flake .
 nix run .#darwin-rebuild -- switch
 # NixOS (globalhawk)
 sudo nixos-rebuild switch --flake .#globalhawk
