@@ -3,6 +3,7 @@
     ../../aspect/darwin-desktop
     ../../aspect/ai-agents
     ../../aspect/userscripts
+    ../../aspect/rex
   ];
 
   darwin = {
