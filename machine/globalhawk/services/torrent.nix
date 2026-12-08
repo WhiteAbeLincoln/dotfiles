@@ -51,7 +51,32 @@ in {
                   }
                 ];
               };
+              # Fetch the UI before Gluetun installs its kill switch. The LSIO
+              # mod otherwise races VPN startup and silently skips installation.
+              initContainers.install-vuetorrent = {
+                image = gluetunImage;
+                command = [
+                  "/bin/sh"
+                  "-ec"
+                  ''
+                    wget -q -O /tmp/vuetorrent.zip https://github.com/VueTorrent/VueTorrent/releases/download/v2.37.0/vuetorrent.zip
+                    echo '5244a29314a4befcc1ffb659e8b8b03f8c1a84b7a3d3f26a651bd6069b57a7ed  /tmp/vuetorrent.zip' | sha256sum -c -
+                    unzip -oq /tmp/vuetorrent.zip -d /webui
+                    test -f /webui/vuetorrent/public/index.html
+                  ''
+                ];
+                volumeMounts = [
+                  {
+                    name = "vuetorrent";
+                    mountPath = "/webui";
+                  }
+                ];
+              };
               volumes = [
+                {
+                  name = "vuetorrent";
+                  emptyDir = {};
+                }
                 {
                   name = "vpn-startup";
                   emptyDir = {};
@@ -172,11 +197,11 @@ in {
                   ];
                 };
                 # Shares gluetun's netns (same pod) -> all its traffic transits the
-                # VPN, exactly as --network=container:vpn did. VueTorrent installed
-                # by the LinuxServer mod at /vuetorrent (matches the existing
+                # VPN, exactly as --network=container:vpn did. VueTorrent is mounted
+                # at /vuetorrent (matches the existing
                 # WebUI\RootFolder=/vuetorrent config).
                 # No runAsUser: LinuxServer starts as root and drops to PUID/PGID
-                # via s6 (required for the VueTorrent docker mod to install).
+                # via s6.
                 qbittorrent =
                   (l.mkLsioContainer {
                     name = "qbittorrent";
@@ -194,12 +219,14 @@ in {
                         name = "TORRENTING_PORT";
                         value = "6881";
                       }
-                      {
-                        name = "DOCKER_MODS";
-                        value = "ghcr.io/gabe565/linuxserver-mod-vuetorrent";
-                      }
                     ];
                     extraMounts = [
+                      {
+                        name = "vuetorrent";
+                        mountPath = "/vuetorrent";
+                        subPath = "vuetorrent";
+                        readOnly = true;
+                      }
                       {
                         name = "downloads";
                         mountPath = "/data/torrents/downloads";

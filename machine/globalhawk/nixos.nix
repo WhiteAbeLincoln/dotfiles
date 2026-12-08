@@ -252,9 +252,9 @@ in {
   services.xrdp.openFirewall = true;
 
   # stuck behind a double-NAT with no router control. useRoutingFeatures
-  # "server" enables IP forwarding so globalhawk can advertise the LAN subnet as
-  # a Tailscale route (operator runs `tailscale set --advertise-routes` once), so
-  # the ingress names resolve+connect the same on the LAN and over the tailnet.
+  # "server" enables IP forwarding for the exit node and for advertising the LAN
+  # subnet as a Tailscale route (operator runs `tailscale set --advertise-routes`
+  # once), so ingress names resolve+connect the same on the LAN and tailnet.
   #
   # accept-dns=false: MagicDNS otherwise hijacks /etc/resolv.conf (points it at
   # 100.100.100.100), overriding networking.nameservers and routing the host's —
@@ -268,7 +268,7 @@ in {
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "server";
-    extraSetFlags = ["--accept-dns=false"];
+    extraSetFlags = ["--accept-dns=false" "--advertise-exit-node"];
   };
 
   # Only advertise/resolve mDNS on the LAN interface. Without this, avahi
