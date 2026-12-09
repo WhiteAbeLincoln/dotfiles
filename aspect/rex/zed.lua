@@ -11,8 +11,6 @@
 -- app-launched Rex server only has the system PATH. Where Zed isn't
 -- installed, the action fails with the shell's error.
 
-local terminal = "com.superlogical.terminal"
-
 -- Runs a single command on this machine through the login shell. The
 -- argument is passed in the environment rather than interpolated, so the
 -- command stays valid in any shell $SHELL may be (zsh, bash, fish) and needs
@@ -25,27 +23,6 @@ local function login_shell(command, arg)
   return r
 end
 
--- Where the focused pane actually is: the foreground process's real cwd
--- (e.g. an agent that has cd'd), falling back to the directory the shell last
--- reported via OSC 7. Block calls go to the server that owns the session, so
--- for a remote pane this is a path on that host.
-local function focused_cwd(block_id)
-  local proc = rex.block.call(terminal, "process", { block_id = block_id })
-  if proc then
-    local fg = proc.foreground or proc.child
-    if fg and fg.cwd then return fg.cwd end
-  end
-  local reported = rex.block.call(terminal, "pwd", { block_id = block_id })
-  local dir = reported and reported.pwd
-  if dir then
-    -- file://host/path -> /path, undoing percent-encoding.
-    dir = dir:gsub("^file://[^/]*", "")
-    dir = dir:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
-    return dir
-  end
-  return nil
-end
-
 -- The nearest ancestor of `dir` (inclusive) containing a `.git` entry, or
 -- nil. `.git` may be a directory or, for worktrees and submodules, a file.
 -- Listing goes through the pane's own server, so this works for remote panes
@@ -53,7 +30,8 @@ end
 local function git_root(block_id, dir)
   local path = dir
   while true do
-    local listing = rex.block.call(terminal, "list_dir",
+    -- A listing that fails (e.g. no permission) just doesn't match.
+    local listing = rex.block.call(pane.TERMINAL, "list_dir",
       { block_id = block_id, path = path, files = true, prefix = ".git" })
     if listing and listing.status == "ok" then
       for _, entry in ipairs(listing.entries or {}) do
@@ -91,7 +69,7 @@ end
 -- worktree's root when `project` is set and there is one.
 local function open_in_zed(ctx, project)
   if not ctx.block_id then error("no focused pane", 0) end
-  local dir = focused_cwd(ctx.block_id)
+  local dir = pane.cwd(ctx.block_id)
   if not dir then error("could not determine the pane's directory", 0) end
 
   if project then

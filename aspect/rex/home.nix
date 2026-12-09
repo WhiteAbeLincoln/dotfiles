@@ -10,10 +10,18 @@
     # Own init.lua, so ad-hoc edits (e.g. from Rex's migration assistant)
     # are replaced on activation. Rex's default keybindings are used as-is,
     # plus the actions inlined from the Lua files below.
-    config = lib.concatStringsSep "\n" [
-      "-- Managed by Home Manager (programs.rex.config)."
-      (builtins.readFile ./zed.lua)
-    ];
+    #
+    # Everything lands in the one init.lua (so `rex config check` sees all of
+    # it). common.lua's helpers come first; each feature file is wrapped in
+    # its own block so its private locals can't collide with another's.
+    config = lib.concatStringsSep "\n" ([
+        "-- Managed by Home Manager (programs.rex.config)."
+        (builtins.readFile ./common.lua)
+      ]
+      ++ map (file: "do\n${builtins.readFile file}\nend") [
+        ./zed.lua
+        ./agent-send.lua
+      ]);
 
     # Preferences set through Rex's Settings window. Only user choices are
     # listed; window frames, onboarding/prompt flags, Sparkle bookkeeping and
