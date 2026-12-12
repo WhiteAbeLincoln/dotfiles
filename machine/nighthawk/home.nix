@@ -8,6 +8,7 @@
     pkgs.unstable.docker-client
     pkgs.unstable.ollama
     pkgs.unstable.lmstudio
+    pkgs.moonlight-qt
     pkgs.tmux
     pkgs.imagemagick
     # Work stuff
