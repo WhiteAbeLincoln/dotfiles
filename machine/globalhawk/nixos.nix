@@ -235,6 +235,13 @@ in {
 
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
+  # Rex's iPhone client requires the non-ETM SHA-256 MAC.
+  services.openssh.settings.Macs = [
+    "hmac-sha2-512-etm@openssh.com"
+    "hmac-sha2-256-etm@openssh.com"
+    "umac-128-etm@openssh.com"
+    "hmac-sha2-256"
+  ];
 
   # Enable the X11 windowing system.
   services.xserver = {
