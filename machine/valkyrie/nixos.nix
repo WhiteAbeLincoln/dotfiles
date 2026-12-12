@@ -28,6 +28,29 @@
   };
   programs.gamemode.enable = true;
 
+  services.sunshine = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      address_family = "ipv4";
+      # Bypass direct KMS capture and hardware encoding while isolating Radeon resets.
+      capture = "kwin";
+      encoder = "software";
+      origin_web_ui_allowed = "pc";
+      output_name = "HDMI-A-1"; # AOC Q27G3XMN, the primary Plasma display.
+      upnp = "disabled";
+    };
+  };
+
+  # Allow Moonlight traffic from the home LAN, but keep the web UI local.
+  networking.firewall.extraCommands = ''
+    for iface in enp13s0 wlp14s0; do
+      iptables -w -A nixos-fw -i "$iface" -s 192.168.1.0/24 -p tcp \
+        -m multiport --dports 47984,47989,48010 -j nixos-fw-accept
+      iptables -w -A nixos-fw -i "$iface" -s 192.168.1.0/24 -p udp \
+        -m multiport --dports 47998:48000,48002,48010 -j nixos-fw-accept
+    done
+  '';
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = true;
   nix.settings.extra-trusted-users = ["@wheel" config.dotfiles.host.user];
