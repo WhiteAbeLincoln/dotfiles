@@ -5,6 +5,7 @@
     ../../aspect/rex
     ../../aspect/codiff
     ../../aspect/zed
+    ../../aspect/raycast
   ];
 
   darwin = {

@@ -9,7 +9,6 @@ in {
 
   environment.systemPackages = [
     pkgs.git
-    pkgs.raycast
   ];
   # environment.systemPath = ["/opt/homebrew/bin"];
 
