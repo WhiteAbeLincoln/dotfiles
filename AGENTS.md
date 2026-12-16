@@ -204,6 +204,17 @@ they exist; pi is hand-rolled. The Globalhawk sandbox imports the raw
 `aspect/ai-agents/home.nix` projection explicitly for its operator and special
 user rather than inheriting primary-user aspects automatically.
 
+### Scripts
+
+When a configuration needs a script, choose the language that best fits the
+task; don't default to Bash because it is already installed. Nix makes any
+interpreter or compiled toolchain, and its dependencies, an ordinary build
+input, so that is never a reason to choose Bash here. Bash suits short glue
+that mostly runs other commands; text processing, index arithmetic,
+structured data, or non-trivial control flow belong in a language such as
+Python (`pkgs.writers.writePython3Bin`) or another better-suited one. Keep the
+source in its own file beside the Nix that packages it.
+
 ## Secrets (git-crypt)
 
 Some files (proprietary t2 MacBook firmware, `secrets/`) are encrypted with git-crypt. To unlock a fresh checkout:

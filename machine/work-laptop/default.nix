@@ -4,6 +4,7 @@
     ../../aspect/ai-agents
     ../../aspect/rex
     ../../aspect/codiff
+    ../../aspect/zed
   ];
 
   darwin = {

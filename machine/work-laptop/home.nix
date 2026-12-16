@@ -63,6 +63,41 @@ in {
     pkgs.unstable.docker-client
   ];
   programs.ghostty.enable = true;
+
+  # Zed's own agent talks to Bedrock directly, through the same AWS profile
+  # the pi wrapper above uses.
+  programs.zed-editor.userSettings = {
+    agent = {
+      default_profile = "write";
+      tool_permissions.tools.terminal.default = "allow";
+      default_model = {
+        provider = "amazon-bedrock";
+        model = "anthropic.claude-opus-5-5";
+        enable_thinking = true;
+        effort = "high";
+      };
+      favorite_models = [
+        {
+          provider = "amazon-bedrock";
+          model = "claude-opus-5-5";
+          enable_thinking = true;
+          effort = "high";
+        }
+        {
+          provider = "amazon-bedrock";
+          model = "anthropic.claude-opus-5-5";
+          enable_thinking = true;
+          effort = "high";
+        }
+      ];
+    };
+    language_models.bedrock = {
+      authentication_method = "named_profile";
+      profile = "bedrock";
+      region = "us-east-2";
+    };
+    edit_predictions.provider = "copilot";
+  };
   # use fastly email for all repos not covered
   # by aspect/git/home.nix includes
   programs.git.settings.user.email = "abe.white@fastly.com";
