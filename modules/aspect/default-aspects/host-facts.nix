@@ -4,8 +4,8 @@
     lib,
     ...
   }: {
-    nixpkgs.hostPlatform = config.dotfiles.host.system;
-    networking.hostName = config.dotfiles.host.hostName;
+    nixpkgs.hostPlatform = config.aspect.host.system;
+    networking.hostName = config.aspect.host.hostName;
     system.configurationRevision = lib.mkIf (self ? rev) self.rev;
   };
 
@@ -14,12 +14,12 @@
     lib,
     ...
   }: {
-    nixpkgs.hostPlatform = config.dotfiles.host.system;
-    networking.hostName = config.dotfiles.host.hostName;
-    networking.localHostName = config.dotfiles.host.hostName;
-    system.primaryUser = config.dotfiles.host.user;
+    nixpkgs.hostPlatform = config.aspect.host.system;
+    networking.hostName = config.aspect.host.hostName;
+    networking.localHostName = config.aspect.host.hostName;
+    system.primaryUser = config.aspect.host.user;
     system.configurationRevision = lib.mkIf (self ? rev) self.rev;
-    users.users.${config.dotfiles.host.user}.home = lib.mkDefault "/Users/${config.dotfiles.host.user}";
+    users.users.${config.aspect.host.user}.home = lib.mkDefault "/Users/${config.aspect.host.user}";
   };
 
   homeManager = {
@@ -28,11 +28,11 @@
     pkgs,
     ...
   }: {
-    home.username = config.dotfiles.host.user;
+    home.username = config.aspect.host.user;
     home.homeDirectory = lib.mkDefault (
       if pkgs.stdenv.hostPlatform.isDarwin
-      then "/Users/${config.dotfiles.host.user}"
-      else "/home/${config.dotfiles.host.user}"
+      then "/Users/${config.aspect.host.user}"
+      else "/home/${config.aspect.host.user}"
     );
   };
 }

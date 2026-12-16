@@ -14,7 +14,7 @@
 
     determinateNix.enable = true;
     determinateNix.customSettings = {
-      extra-trusted-users = "@admin ${config.dotfiles.host.user}";
+      extra-trusted-users = "@admin ${config.aspect.host.user}";
     };
 
     # use gnu coreutils instead of macos

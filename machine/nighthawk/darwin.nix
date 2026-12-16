@@ -4,7 +4,7 @@
   config,
   ...
 }: let
-  user = config.dotfiles.host.user;
+  user = config.aspect.host.user;
 in {
   networking.computerName = "Abraham's MacBook Pro";
   users.users.${user}.description = "Abraham White";

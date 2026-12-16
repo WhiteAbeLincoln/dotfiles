@@ -6,7 +6,7 @@
   pkgs,
   ...
 }: let
-  user = config.dotfiles.host.user;
+  user = config.aspect.host.user;
   lan = config.homelab.network;
   mediaRoot = config.homelab.media.root;
   mkMediaFs = uuid: fsType: {

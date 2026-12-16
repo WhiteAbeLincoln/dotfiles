@@ -136,6 +136,10 @@ aspects and target modules; it does not pass host records through
 
 ## Target host context
 
+**Superseded** by `2026-12-16-aspect-options-design.md`: the facts below are
+now the library-declared aspect input `config.aspect.host`, with the same
+fields, rather than `config.dotfiles.host`.
+
 Every constructed NixOS, Darwin, and Home Manager evaluation includes an
 internal module declaring a read-only host context:
 

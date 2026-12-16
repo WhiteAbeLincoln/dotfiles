@@ -29,5 +29,25 @@ in {
       default = {};
       description = "Home Manager module contributed by selected aspects.";
     };
+    aspect = mkOption {
+      type = types.deferredModule;
+      default = {};
+      description = ''
+        Aspect input declarations and definitions, merged across selected
+        aspects. Each host evaluates this module once, with `pkgs` and the
+        `host` facts as module arguments, and exposes the values to its target
+        modules as read-only options under `config.aspect`.
+      '';
+    };
+    outputs = mkOption {
+      type = types.deferredModule;
+      default = {};
+      description = ''
+        Aspect output declarations, merged across selected aspects. They join
+        the inputs under each target's `config.aspect`, where target
+        projections set them; embedded Home Manager defaults each output to
+        its system's value.
+      '';
+    };
   };
 }

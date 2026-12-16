@@ -9,10 +9,8 @@
   hmArgs = {inherit inputs;};
 
   hostFacts = host: {inherit (host) class system hostName user;};
-  hostContext = host: {
-    imports = [./target/host-context.nix];
-    dotfiles.host = hostFacts host;
-  };
+
+  aspectNamespace = import ./aspect-namespace.nix {inherit lib hostFacts;};
 
   resolveAspects = aspects:
     (lib.evalModules {
@@ -50,7 +48,7 @@
     home-manager.useUserPackages = true;
     home-manager.extraSpecialArgs = hmArgs;
     home-manager.users.${host.user} = {
-      imports = [(hostContext host) resolved.homeManager];
+      imports = [resolved.homeManager];
     };
   };
 
@@ -59,9 +57,9 @@
       specialArgs = sysArgs;
       modules = [
         providers.homeManager.nixosModules.home-manager
-        (hostContext host)
         resolved.nixos
         (packageModule resolved)
+        (aspectNamespace.systemModule host resolved)
         (homeModule host resolved)
       ];
     };
@@ -71,9 +69,9 @@
       specialArgs = sysArgs;
       modules = [
         providers.homeManager.darwinModules.home-manager
-        (hostContext host)
         resolved.darwin
         (packageModule resolved)
+        (aspectNamespace.systemModule host resolved)
         (homeModule host resolved)
       ];
     };
@@ -87,7 +85,7 @@
       };
       extraSpecialArgs = hmArgs;
       modules = [
-        (hostContext host)
+        (aspectNamespace.homeModule host resolved)
         resolved.homeManager
       ];
     };

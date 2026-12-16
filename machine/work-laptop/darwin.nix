@@ -3,7 +3,7 @@
   config,
   ...
 }: let
-  user = config.dotfiles.host.user;
+  user = config.aspect.host.user;
 in {
   users.users.${user}.description = "Abraham White";
 

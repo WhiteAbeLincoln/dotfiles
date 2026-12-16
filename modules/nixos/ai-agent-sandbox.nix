@@ -26,12 +26,12 @@ in {
 
     operator = mkOption {
       type = types.str;
-      default = config.dotfiles.host.user;
-      defaultText = lib.literalExpression "config.dotfiles.host.user";
+      default = config.aspect.host.user;
+      defaultText = lib.literalExpression "config.aspect.host.user";
       description = ''
         Trusted user (already an admin) who gets the sudo wrappers that run the
         harnesses as {option}`services.aiAgentSandbox.user`, plus the suffixed
-        escape-hatch commands. Defaults to the machine's {option}`dotfiles.host.user`.
+        escape-hatch commands. Defaults to the machine's {option}`aspect.host.user`.
       '';
     };
 

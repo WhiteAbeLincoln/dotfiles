@@ -20,7 +20,7 @@
   ...
 }: let
   cfg = config.services.rex.primaryUser;
-  user = config.dotfiles.host.user;
+  user = config.aspect.host.user;
 in {
   options.services.rex.primaryUser = {
     enable = lib.mkEnableOption "a Rex login server for the host's primary user, reachable over SSH and Tailscale";

@@ -162,7 +162,7 @@ selected aspects, while portable construction moved into `modules/aspect`.
 
 - **Inventory facts are normalized host context.**
   `modules/flake/inventory.nix` owns each host's class, platform, hostname, and
-  user. Target modules read the read-only `config.dotfiles.host` record; aspect
+  user. Target modules read the read-only `config.aspect.host` record; aspect
   selections and state versions are deliberately not host facts. The library's
   bundled default aspect maps this context to native target identity options.
 - **State stays native.** Each machine composition root sets its NixOS,
@@ -176,6 +176,17 @@ selected aspects, while portable construction moved into `modules/aspect`.
 - **Only `inputs` passes through general `specialArgs`.** Host facts are ordinary
   module options, and each target uses its module system's native `lib`. Scoped
   APIs such as a workload's `extraSpecialArgs.nixosConfig` remain separate.
+- **Cross-class values live in the `config.aspect` namespace.** Like NixOS's
+  `config`, it holds inputs and outputs in one tree, read as
+  `config.aspect.<name>.<option>` in every target. Inputs are declared and set
+  in an aspect's `aspect` projection (the machine composition root sets them
+  once); they receive `lib`, `pkgs`, and the namespace (host facts are
+  `config.host`), never target configuration, and are read-only in targets.
+  Option defaults may use `pkgs`, but which options are declared must not.
+  Outputs are declared once in an aspect's `outputs` projection and set by
+  the target projection that knows the value; embedded Home Manager inherits
+  the system's. Single-class values stay native options. See
+  `docs/superpowers/specs/2026-12-16-aspect-options-design.md`.
 - The design intent behind these patterns is documented in `docs/superpowers/specs/`. Read the relevant spec before reworking the flake entry point or the ai-agents module.
 
 ### The `programs.ai-agents` module

@@ -1,5 +1,10 @@
-{lib, ...}: {
-  options.dotfiles.host = lib.mkOption {
+# Inventory facts as the library-declared aspect input `host`, read as
+# `config.host` inside aspect inputs and `config.aspect.host` in targets.
+# Declared unconditionally, so the facts stay available when the bundled
+# default aspects are disabled. `host` is therefore reserved: no aspect may
+# declare options under it.
+facts: {lib, ...}: {
+  options.host = lib.mkOption {
     readOnly = true;
     type = lib.types.submodule {
       options = {
@@ -9,6 +14,7 @@
         user = lib.mkOption {type = lib.types.str;};
       };
     };
+    default = facts;
     description = "Normalized inventory facts for the configuration being evaluated.";
   };
 }
