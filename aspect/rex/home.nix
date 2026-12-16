@@ -5,7 +5,7 @@
   ...
 }: {
   programs.rex = {
-    enable = lib.mkDefault true;
+    enable = lib.mkDefault config.aspect.rex.client.enable;
 
     # Own init.lua, so ad-hoc edits (e.g. from Rex's migration assistant)
     # are replaced on activation. Rex's default keybindings are used as-is,
@@ -45,9 +45,9 @@
       "Workspace.tabIconTintMode" = "off";
       "Workspace.tabStyle" = "vertical";
       "Workspace.terminalFontName" = "Berkeley Mono Variable";
-      # The per-user profile path stays stable across generations, unlike the
-      # fish store path.
-      "Workspace.terminalStartupCommand" = "/etc/profiles/per-user/${config.home.username}/bin/fish";
+      # Published by the shell's own aspect (see aspect/shell.nix); null, and
+      # so unmanaged, when no aspect installs one.
+      "Workspace.terminalStartupCommand" = config.aspect.shell.interactive;
 
       "rex.agents.names-sessions" = false;
       "rex.server.automatic-restart-enabled" = true;

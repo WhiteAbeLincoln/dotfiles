@@ -8,8 +8,11 @@
   imports = [
     ./module.nix
   ];
+  # Fish is installed by Home Manager, so this projection publishes where:
+  # the profile link mirrors the package's own bin/ layout.
+  aspect.shell.interactive = lib.mkIf config.programs.fish.enable "${config.home.profileDirectory}/bin/${config.programs.fish.package.meta.mainProgram}";
   programs.fish = {
-    enable = lib.mkDefault true;
+    enable = lib.mkDefault config.aspect.fish.enable;
     # fish 4.8 stopped shipping share/fish/tools/ and instead embeds
     # create_manpage_completions.py in the binary (`status get-file`), but
     # home-manager's release-26.05 generateCompletions still expects the
@@ -18,6 +21,8 @@
     package = pkgs.symlinkJoin {
       name = "${pkgs.unstable.fish.name}-manpage-tools";
       paths = [pkgs.unstable.fish];
+      # Keeps meta.mainProgram, which names the shell in the profile below.
+      inherit (pkgs.unstable.fish) meta;
       postBuild = ''
         mkdir -p $out/share/fish/tools
         ${pkgs.unstable.fish}/bin/fish --no-config \

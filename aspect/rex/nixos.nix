@@ -1,6 +1,6 @@
 # Rex server policy for NixOS hosts, layered on the upstream NixOS module
 # (rex.nixosModules.default), which stays importable but inert until a host
-# opts in.
+# opts in with `aspect.rex.server.enable` (declared in ./default.nix).
 #
 # The server is the login server rather than the shared one, so sessions run
 # as the host's primary user (with their home, keys and tools) instead of the
@@ -19,24 +19,9 @@
   lib,
   ...
 }: let
-  cfg = config.services.rex.primaryUser;
+  cfg = config.aspect.rex.server;
   user = config.aspect.host.user;
 in {
-  options.services.rex.primaryUser = {
-    enable = lib.mkEnableOption "a Rex login server for the host's primary user, reachable over SSH and Tailscale";
-
-    principals = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      # Tailscale login names for GitHub SSO accounts are `<username>@github`.
-      default = ["tailscale:WhiteAbeLincoln@github"];
-      description = ''
-        Rex principals allowed to act as the primary user through the login
-        server, such as `tailscale:<login>`. SSH access does not go through
-        this list.
-      '';
-    };
-  };
-
   config = lib.mkIf cfg.enable {
     services.rex.loginServer = {
       enable = true;

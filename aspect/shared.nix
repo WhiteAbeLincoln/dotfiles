@@ -7,6 +7,7 @@
     ./mdns.nix
     ./rbw.nix
     ./ssh
+    ./time.nix
     ./tmux
     ./zellij
   ];
